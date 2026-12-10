@@ -40,15 +40,22 @@ public final class TicketSpecification {
                 predicates.add(cb.equal(root.get("createdBy").get("id"), createdById));
             }
             if (search != null && !search.isBlank()) {
-                String pattern = "%" + search.trim().toLowerCase() + "%";
+                String pattern = "%" + escapeLike(search.trim().toLowerCase()) + "%";
                 predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("ticketNumber")), pattern),
-                        cb.like(cb.lower(root.get("title")), pattern),
-                        cb.like(cb.lower(root.get("description")), pattern)
+                        cb.like(cb.lower(root.get("ticketNumber")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("title")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("description")), pattern, '\\')
                 ));
             }
 
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    private static String escapeLike(String value) {
+        return value
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 }

@@ -195,7 +195,7 @@ export default function Layout() {
         component="main"
         sx={{
           flexGrow: 1,
-          p: { xs: 2, sm: 3 },
+          p: { xs: 2, sm: 2.5 },
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
           mt: 8,
         }}

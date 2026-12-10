@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -22,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@ActiveProfiles("dev")
 class UserIntegrationTest {
 
     @Autowired
@@ -133,5 +135,69 @@ class UserIntegrationTest {
         mockMvc.perform(get("/api/v1/users/{id}", admin.getId())
                         .header("Authorization", "Bearer " + employeeToken))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void jwtValidation_shouldRejectDeactivatedUsersAndEnforceLiveDbRole() throws Exception {
+        User admin = userRepository.findByEmailIgnoreCase("admin@helpdesk.com").orElseThrow();
+        String adminToken = jwtTokenService.generateToken(admin);
+
+        String createPayload = """
+                {
+                  "fullName": "Security Test Admin",
+                  "email": "sec.admin@helpdesk.com",
+                  "password": "Password@123",
+                  "role": "ADMIN",
+                  "department": "Security"
+                }
+                """;
+
+        MvcResult created = mockMvc.perform(post("/api/v1/users")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createPayload))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        long userId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+        User createdUser = userRepository.findById(userId).orElseThrow();
+        String existingToken = jwtTokenService.generateToken(createdUser);
+
+        mockMvc.perform(get("/api/v1/users")
+                        .header("Authorization", "Bearer " + existingToken))
+                .andExpect(status().isOk());
+
+        // Demote user to EMPLOYEE while their previously issued ADMIN JWT is still valid
+        String demotePayload = """
+                {
+                  "fullName": "Security Test Employee",
+                  "role": "EMPLOYEE",
+                  "department": "Security"
+                }
+                """;
+        mockMvc.perform(put("/api/v1/users/{id}", userId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(demotePayload))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/users")
+                        .header("Authorization", "Bearer " + existingToken))
+                .andExpect(status().isForbidden());
+
+        // Deactivate user and confirm existing JWT is immediately rejected with 401
+        mockMvc.perform(patch("/api/v1/users/{id}/status", userId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"active\": false}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/tickets")
+                        .header("Authorization", "Bearer " + existingToken))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/dashboard/summary")
+                        .header("Authorization", "Bearer " + existingToken))
+                .andExpect(status().isUnauthorized());
     }
 }

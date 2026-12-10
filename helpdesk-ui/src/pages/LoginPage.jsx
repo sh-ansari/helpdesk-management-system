@@ -22,11 +22,13 @@ import { extractErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../context/ThemeContext';
 
-const DEMO_ACCOUNTS = [
-  { label: 'Admin', email: 'admin@helpdesk.com', password: 'Admin@123' },
-  { label: 'Agent', email: 'agent@helpdesk.com', password: 'Agent@123' },
-  { label: 'Employee', email: 'employee@helpdesk.com', password: 'Employee@123' },
-];
+const DEMO_ACCOUNTS = import.meta.env.DEV
+  ? [
+      { label: 'Admin', email: 'admin@helpdesk.com', password: 'Admin@123' },
+      { label: 'Agent', email: 'agent@helpdesk.com', password: 'Agent@123' },
+      { label: 'Employee', email: 'employee@helpdesk.com', password: 'Employee@123' },
+    ]
+  : [];
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -116,25 +118,29 @@ export default function LoginPage() {
             </Button>
           </Box>
 
-          <Divider sx={{ my: 3 }}>
-            <Typography variant="caption" color="text.secondary">
-              Dev Quick Fill
-            </Typography>
-          </Divider>
+          {import.meta.env.DEV && (
+            <>
+              <Divider sx={{ my: 3 }}>
+                <Typography variant="caption" color="text.secondary">
+                  Dev Quick Fill
+                </Typography>
+              </Divider>
 
-          <Stack direction="row" spacing={1} justifyContent="center" flexWrap="wrap" useFlexGap>
-            {DEMO_ACCOUNTS.map((account) => (
-              <Chip
-                key={account.label}
-                label={account.label}
-                variant="outlined"
-                onClick={() => {
-                  setEmail(account.email);
-                  setPassword(account.password);
-                }}
-              />
-            ))}
-          </Stack>
+              <Stack direction="row" spacing={1} justifyContent="center" flexWrap="wrap" useFlexGap>
+                {DEMO_ACCOUNTS.map((account) => (
+                  <Chip
+                    key={account.label}
+                    label={account.label}
+                    variant="outlined"
+                    onClick={() => {
+                      setEmail(account.email);
+                      setPassword(account.password);
+                    }}
+                  />
+                ))}
+              </Stack>
+            </>
+          )}
 
           <Typography variant="body2" align="center" sx={{ mt: 3 }}>
             New employee?{' '}

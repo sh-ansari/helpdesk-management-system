@@ -150,8 +150,8 @@ export default function UsersPage() {
   };
 
   return (
-    <Stack spacing={3}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+    <Stack spacing={2}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
         <Box>
           <Typography variant="h5">User Management</Typography>
           <Typography variant="body2" color="text.secondary">
@@ -160,6 +160,7 @@ export default function UsersPage() {
         </Box>
         <Button
           variant="contained"
+          size="small"
           startIcon={<AddIcon />}
           onClick={() => {
             setCreateError('');
@@ -177,8 +178,8 @@ export default function UsersPage() {
       )}
 
       <Card>
-        <CardContent>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+        <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <TextField
               size="small"
               placeholder="Search name, email, department..."
@@ -234,7 +235,7 @@ export default function UsersPage() {
         ) : (
           <>
             <TableContainer>
-              <Table>
+              <Table size="small">
                 <TableHead>
                   <TableRow>
                     <TableCell>Name</TableCell>
@@ -247,44 +248,54 @@ export default function UsersPage() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {usersPage.content.map((u) => {
-                    const isSelf = u.id === currentUser?.id;
-                    return (
-                      <TableRow key={u.id} hover>
-                        <TableCell sx={{ fontWeight: 600 }}>{u.fullName}</TableCell>
-                        <TableCell>{u.email}</TableCell>
-                        <TableCell>
-                          <Chip label={ROLE_LABELS[u.role] || u.role} size="small" variant="outlined" />
-                        </TableCell>
-                        <TableCell>{u.department || '—'}</TableCell>
-                        <TableCell>
-                          <Chip
-                            label={u.active ? 'Active' : 'Inactive'}
-                            color={u.active ? 'success' : 'default'}
-                            size="small"
-                          />
-                        </TableCell>
-                        <TableCell>{formatDateTime(u.createdAt)}</TableCell>
-                        <TableCell align="right">
-                          <Stack direction="row" spacing={1} justifyContent="flex-end">
-                            <Tooltip title="Edit user">
-                              <IconButton size="small" onClick={() => openEditDialog(u)}>
-                                <EditIcon fontSize="small" />
-                              </IconButton>
-                            </Tooltip>
-                            <Button
+                  {usersPage.content.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
+                        <Typography variant="body2" color="text.secondary">
+                          No users match the selected filters.
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    usersPage.content.map((u) => {
+                      const isSelf = u.id === currentUser?.id;
+                      return (
+                        <TableRow key={u.id} hover>
+                          <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{u.fullName}</TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>{u.email}</TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                            <Chip label={ROLE_LABELS[u.role] || u.role} size="small" variant="outlined" />
+                          </TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>{u.department || '—'}</TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                            <Chip
+                              label={u.active ? 'Active' : 'Inactive'}
+                              color={u.active ? 'success' : 'default'}
                               size="small"
-                              color={u.active ? 'warning' : 'success'}
-                              disabled={isSelf}
-                              onClick={() => handleToggleStatus(u)}
-                            >
-                              {u.active ? 'Deactivate' : 'Activate'}
-                            </Button>
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
+                            />
+                          </TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDateTime(u.createdAt)}</TableCell>
+                          <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                            <Stack direction="row" spacing={1} justifyContent="flex-end">
+                              <Tooltip title="Edit user">
+                                <IconButton size="small" onClick={() => openEditDialog(u)}>
+                                  <EditIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                              <Button
+                                size="small"
+                                color={u.active ? 'warning' : 'success'}
+                                disabled={isSelf}
+                                onClick={() => handleToggleStatus(u)}
+                              >
+                                {u.active ? 'Deactivate' : 'Activate'}
+                              </Button>
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
                 </TableBody>
               </Table>
             </TableContainer>

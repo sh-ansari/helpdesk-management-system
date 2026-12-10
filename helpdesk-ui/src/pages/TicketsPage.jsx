@@ -24,7 +24,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ticketApi } from '../api/ticketApi';
 import { extractErrorMessage } from '../api/client';
 import CreateTicketDialog from '../components/CreateTicketDialog';
@@ -42,6 +42,7 @@ import {
 export default function TicketsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isStaff = user?.role === 'ADMIN' || user?.role === 'SUPPORT_AGENT';
 
   const [ticketsPage, setTicketsPage] = useState({ content: [], totalElements: 0 });
@@ -49,19 +50,19 @@ export default function TicketsPage() {
   const [error, setError] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
 
-  const [searchInput, setSearchInput] = useState('');
-  const [filters, setFilters] = useState({
-    status: '',
-    priority: '',
-    category: '',
-    search: '',
-    unassignedOnly: false,
-    assignedToMe: false,
+  const [searchInput, setSearchInput] = useState(() => searchParams.get('search') || '');
+  const [filters, setFilters] = useState(() => ({
+    status: TICKET_STATUSES.includes(searchParams.get('status')) ? searchParams.get('status') : '',
+    priority: TICKET_PRIORITIES.includes(searchParams.get('priority')) ? searchParams.get('priority') : '',
+    category: TICKET_CATEGORIES.includes(searchParams.get('category')) ? searchParams.get('category') : '',
+    search: searchParams.get('search') || '',
+    unassignedOnly: searchParams.get('unassignedOnly') === 'true',
+    assignedToMe: searchParams.get('assignedToMe') === 'true',
     page: 0,
     size: 10,
     sortBy: 'createdAt',
     sortDir: 'desc',
-  });
+  }));
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -109,6 +110,7 @@ export default function TicketsPage() {
 
   const resetFilters = () => {
     setSearchInput('');
+    setSearchParams({}, { replace: true });
     setFilters({
       status: '',
       priority: '',
@@ -124,22 +126,22 @@ export default function TicketsPage() {
   };
 
   return (
-    <Stack spacing={3}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+    <Stack spacing={2}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
         <Box>
           <Typography variant="h5">Tickets</Typography>
           <Typography variant="body2" color="text.secondary">
             {isStaff ? 'Manage and resolve all support requests' : 'Track and manage your support requests'}
           </Typography>
         </Box>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateOpen(true)}>
+        <Button variant="contained" size="small" startIcon={<AddIcon />} onClick={() => setCreateOpen(true)}>
           New Ticket
         </Button>
       </Box>
 
       <Card>
-        <CardContent>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }} flexWrap="wrap">
+        <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }} flexWrap="wrap">
             <TextField
               size="small"
               placeholder="Search ticket #, title, description..."
@@ -259,7 +261,7 @@ export default function TicketsPage() {
         ) : (
           <>
             <TableContainer>
-              <Table>
+              <Table size="small">
                 <TableHead>
                   <TableRow>
                     <TableCell>
@@ -323,7 +325,7 @@ export default function TicketsPage() {
                 <TableBody>
                   {ticketsPage.content.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
+                      <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
                         <Typography variant="body2" color="text.secondary">
                           No tickets match the selected filters.
                         </Typography>
@@ -337,18 +339,24 @@ export default function TicketsPage() {
                         sx={{ cursor: 'pointer' }}
                         onClick={() => navigate(`/tickets/${ticket.id}`)}
                       >
-                        <TableCell sx={{ fontWeight: 600 }}>{ticket.ticketNumber}</TableCell>
-                        <TableCell>{ticket.title}</TableCell>
-                        <TableCell>{formatLabel(ticket.category)}</TableCell>
-                        <TableCell>
+                        <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{ticket.ticketNumber}</TableCell>
+                        <TableCell sx={{ maxWidth: 280 }}>
+                          <Typography variant="body2" noWrap title={ticket.title}>
+                            {ticket.title}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatLabel(ticket.category)}</TableCell>
+                        <TableCell sx={{ whiteSpace: 'nowrap' }}>
                           <PriorityChip priority={ticket.priority} />
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ whiteSpace: 'nowrap' }}>
                           <StatusChip status={ticket.status} />
                         </TableCell>
-                        <TableCell>{ticket.createdBy?.fullName}</TableCell>
-                        <TableCell>{ticket.assignedTo?.fullName || 'Unassigned'}</TableCell>
-                        <TableCell>{formatDateTime(ticket.createdAt)}</TableCell>
+                        <TableCell sx={{ whiteSpace: 'nowrap' }}>{ticket.createdBy?.fullName}</TableCell>
+                        <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                          {ticket.assignedTo?.fullName || 'Unassigned'}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDateTime(ticket.createdAt)}</TableCell>
                       </TableRow>
                     ))
                   )}

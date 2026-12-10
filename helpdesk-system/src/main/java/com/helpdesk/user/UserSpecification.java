@@ -22,15 +22,22 @@ public final class UserSpecification {
                 predicates.add(cb.equal(root.get("active"), active));
             }
             if (search != null && !search.isBlank()) {
-                String pattern = "%" + search.trim().toLowerCase() + "%";
+                String pattern = "%" + escapeLike(search.trim().toLowerCase()) + "%";
                 predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("fullName")), pattern),
-                        cb.like(cb.lower(root.get("email")), pattern),
-                        cb.like(cb.lower(cb.coalesce(root.get("department"), "")), pattern)
+                        cb.like(cb.lower(root.get("fullName")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("email")), pattern, '\\'),
+                        cb.like(cb.lower(cb.coalesce(root.get("department"), "")), pattern, '\\')
                 ));
             }
 
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    private static String escapeLike(String value) {
+        return value
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 }

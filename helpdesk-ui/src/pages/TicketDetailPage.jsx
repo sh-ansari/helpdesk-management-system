@@ -202,13 +202,13 @@ export default function TicketDetailPage() {
   const allowedTransitions = getAllowedTransitions(ticket.status, user?.role);
 
   return (
-    <Stack spacing={3}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/tickets')}>
+    <Stack spacing={2}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+        <Button size="small" startIcon={<ArrowBackIcon />} onClick={() => navigate('/tickets')}>
           Back to Tickets
         </Button>
         {canEdit && (
-          <Button variant="outlined" startIcon={<EditIcon />} onClick={openEditDialog}>
+          <Button size="small" variant="outlined" startIcon={<EditIcon />} onClick={openEditDialog}>
             Edit Ticket
           </Button>
         )}
@@ -220,26 +220,26 @@ export default function TicketDetailPage() {
         </Alert>
       )}
 
-      <Grid2 container spacing={3}>
+      <Grid2 container spacing={2}>
         <Grid2 size={{ xs: 12, lg: 8 }}>
-          <Stack spacing={3}>
+          <Stack spacing={2}>
             <Card>
-              <CardContent>
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" mb={1.5} useFlexGap>
+              <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" mb={1} useFlexGap>
                   <Chip label={ticket.ticketNumber} size="small" color="primary" />
                   <StatusChip status={ticket.status} />
                   <PriorityChip priority={ticket.priority} />
                   <Chip label={formatLabel(ticket.category)} size="small" variant="outlined" />
                 </Stack>
-                <Typography variant="h5" gutterBottom>
+                <Typography variant="h6" fontWeight={700} gutterBottom>
                   {ticket.title}
                 </Typography>
-                <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mt: 2 }}>
+                <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mt: 1, color: 'text.primary' }}>
                   {ticket.description}
                 </Typography>
 
                 {ticket.resolutionNotes && (
-                  <Alert severity="success" sx={{ mt: 3 }}>
+                  <Alert severity="success" sx={{ mt: 2 }}>
                     <Typography variant="subtitle2" fontWeight={600}>
                       Resolution Notes
                     </Typography>
@@ -252,12 +252,12 @@ export default function TicketDetailPage() {
             </Card>
 
             <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
+              <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                <Typography variant="subtitle1" fontWeight={600} gutterBottom>
                   Comments ({comments.length})
                 </Typography>
 
-                <Stack spacing={2} my={2}>
+                <Stack spacing={1.5} my={1.5}>
                   {comments.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                       No comments yet.
@@ -267,14 +267,14 @@ export default function TicketDetailPage() {
                       <Box
                         key={comment.id}
                         sx={{
-                          p: 2,
-                          borderRadius: 2,
+                          p: 1.5,
+                          borderRadius: 1.5,
                           border: '1px solid',
                           borderColor: comment.internal ? 'warning.main' : 'divider',
                           bgcolor: comment.internal ? 'rgba(245, 158, 11, 0.08)' : 'background.default',
                         }}
                       >
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, gap: 1, flexWrap: 'wrap' }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75, gap: 1, flexWrap: 'wrap' }}>
                           <Stack direction="row" spacing={1} alignItems="center">
                             <Typography variant="subtitle2">{comment.author?.fullName}</Typography>
                             <Chip label={formatLabel(comment.author?.role)} size="small" variant="outlined" />
@@ -299,7 +299,7 @@ export default function TicketDetailPage() {
                   )}
                 </Stack>
 
-                <Divider sx={{ my: 2 }} />
+                <Divider sx={{ my: 1.5 }} />
 
                 {ticket.status === 'CLOSED' ? (
                   <Alert severity="info">Comments are disabled because this ticket is closed.</Alert>
@@ -307,30 +307,33 @@ export default function TicketDetailPage() {
                   <Box component="form" onSubmit={handleAddComment}>
                     <TextField
                       label="Add a comment"
+                      size="small"
                       value={commentBody}
                       onChange={(e) => setCommentBody(e.target.value)}
                       multiline
-                      rows={3}
+                      rows={2}
                       fullWidth
                       required
                       inputProps={{ maxLength: 3000 }}
                     />
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1, flexWrap: 'wrap', gap: 1 }}>
                       {isStaff ? (
                         <FormControlLabel
                           control={
                             <Checkbox
+                              size="small"
                               checked={isInternalNote}
                               onChange={(e) => setIsInternalNote(e.target.checked)}
                             />
                           }
-                          label="Internal support note (hidden from employee)"
+                          label={<Typography variant="body2">Internal support note (hidden from employee)</Typography>}
                         />
                       ) : (
                         <Box />
                       )}
                       <Button
                         type="submit"
+                        size="small"
                         variant="contained"
                         endIcon={<SendIcon />}
                         disabled={postingComment || !commentBody.trim()}
@@ -346,76 +349,80 @@ export default function TicketDetailPage() {
         </Grid2>
 
         <Grid2 size={{ xs: 12, lg: 4 }}>
-          <Stack spacing={3}>
+          <Stack spacing={2}>
             <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
+              <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                <Typography variant="subtitle1" fontWeight={600} gutterBottom>
                   Details
                 </Typography>
-                <Stack spacing={1.5} divider={<Divider />}>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Requester
-                    </Typography>
-                    <Typography variant="body2" fontWeight={600}>
-                      {ticket.createdBy?.fullName}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {ticket.createdBy?.email}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Assignee
-                    </Typography>
-                    <Typography variant="body2" fontWeight={600}>
-                      {ticket.assignedTo?.fullName || 'Unassigned'}
-                    </Typography>
-                    {ticket.assignedTo?.email && (
-                      <Typography variant="caption" color="text.secondary">
-                        {ticket.assignedTo.email}
+                <Stack spacing={1.25} divider={<Divider />}>
+                  <Grid2 container spacing={1.5}>
+                    <Grid2 size={{ xs: 12, sm: 6, lg: 12 }}>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        Requester
                       </Typography>
+                      <Typography variant="body2" fontWeight={600}>
+                        {ticket.createdBy?.fullName}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {ticket.createdBy?.email}
+                      </Typography>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, lg: 12 }}>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        Assignee
+                      </Typography>
+                      <Typography variant="body2" fontWeight={600}>
+                        {ticket.assignedTo?.fullName || 'Unassigned'}
+                      </Typography>
+                      {ticket.assignedTo?.email && (
+                        <Typography variant="caption" color="text.secondary">
+                          {ticket.assignedTo.email}
+                        </Typography>
+                      )}
+                    </Grid2>
+                  </Grid2>
+                  <Grid2 container spacing={1.25}>
+                    <Grid2 size={6}>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        Created
+                      </Typography>
+                      <Typography variant="caption">{formatDateTime(ticket.createdAt)}</Typography>
+                    </Grid2>
+                    <Grid2 size={6}>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        Updated
+                      </Typography>
+                      <Typography variant="caption">{formatDateTime(ticket.updatedAt)}</Typography>
+                    </Grid2>
+                    {ticket.resolvedAt && (
+                      <Grid2 size={6}>
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          Resolved
+                        </Typography>
+                        <Typography variant="caption">{formatDateTime(ticket.resolvedAt)}</Typography>
+                      </Grid2>
                     )}
-                  </Box>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Created At
-                    </Typography>
-                    <Typography variant="body2">{formatDateTime(ticket.createdAt)}</Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Updated At
-                    </Typography>
-                    <Typography variant="body2">{formatDateTime(ticket.updatedAt)}</Typography>
-                  </Box>
-                  {ticket.resolvedAt && (
-                    <Box>
-                      <Typography variant="caption" color="text.secondary">
-                        Resolved At
-                      </Typography>
-                      <Typography variant="body2">{formatDateTime(ticket.resolvedAt)}</Typography>
-                    </Box>
-                  )}
-                  {ticket.closedAt && (
-                    <Box>
-                      <Typography variant="caption" color="text.secondary">
-                        Closed At
-                      </Typography>
-                      <Typography variant="body2">{formatDateTime(ticket.closedAt)}</Typography>
-                    </Box>
-                  )}
+                    {ticket.closedAt && (
+                      <Grid2 size={6}>
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          Closed
+                        </Typography>
+                        <Typography variant="caption">{formatDateTime(ticket.closedAt)}</Typography>
+                      </Grid2>
+                    )}
+                  </Grid2>
                 </Stack>
               </CardContent>
             </Card>
 
             {canAssign && (
               <Card>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom>
+                <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                  <Typography variant="subtitle1" fontWeight={600} gutterBottom>
                     Assign Agent
                   </Typography>
-                  <Stack spacing={2}>
+                  <Stack spacing={1.5}>
                     <TextField
                       select
                       size="small"
@@ -437,6 +444,7 @@ export default function TicketDetailPage() {
                       ))}
                     </TextField>
                     <Button
+                      size="small"
                       variant="contained"
                       onClick={handleAssign}
                       disabled={assigning || !selectedAssignee}
@@ -451,14 +459,15 @@ export default function TicketDetailPage() {
 
             {allowedTransitions.length > 0 && (
               <Card>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom>
+                <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                  <Typography variant="subtitle1" fontWeight={600} gutterBottom>
                     Workflow Actions
                   </Typography>
-                  <Stack spacing={1.5}>
+                  <Stack spacing={1}>
                     {allowedTransitions.map((targetStatus) => (
                       <Button
                         key={targetStatus}
+                        size="small"
                         variant={targetStatus === 'RESOLVED' || targetStatus === 'CLOSED' ? 'contained' : 'outlined'}
                         color={targetStatus === 'RESOLVED' ? 'success' : targetStatus === 'CLOSED' ? 'inherit' : 'primary'}
                         disabled={updatingStatus}

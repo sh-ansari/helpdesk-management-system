@@ -53,13 +53,13 @@ Layered architecture (`Controller` → `Service` → `Repository` → `Entity`) 
 
 ```bash
 cd helpdesk-system
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 The backend starts on `http://localhost:8080` using the `dev` profile (`H2` in-memory database + Flyway migrations + seeded demo users).
 
-- **Swagger UI**: http://localhost:8080/swagger-ui.html
-- **H2 Console**: http://localhost:8080/h2-console (`jdbc:h2:mem:helpdeskdb`, user `sa`, blank password)
+- **Swagger UI** *(dev profile only)*: http://localhost:8080/swagger-ui.html
+- **H2 Console** *(dev profile only)*: http://localhost:8080/h2-console (`jdbc:h2:mem:helpdeskdb`, user `sa`, blank password)
 
 ### 2. Run the Frontend (`helpdesk-ui`)
 
