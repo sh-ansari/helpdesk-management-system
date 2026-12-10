@@ -63,10 +63,12 @@ export default function TicketDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({ title: '', description: '', priority: 'MEDIUM', category: 'SOFTWARE' });
   const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
 
   const [resolveOpen, setResolveOpen] = useState(false);
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [resolveError, setResolveError] = useState('');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -75,7 +77,7 @@ export default function TicketDetailPage() {
       const [ticketData, commentsData, agentList] = await Promise.all([
         ticketApi.getById(id),
         commentApi.list(id),
-        isStaff ? userApi.listActiveAgents() : Promise.resolve([]),
+        isStaff ? userApi.listActiveAgents().catch(() => []) : Promise.resolve([]),
       ]);
       setTicket(ticketData);
       setComments(commentsData);
@@ -108,6 +110,7 @@ export default function TicketDetailPage() {
 
   const handleStatusTransition = async (targetStatus, notes = undefined) => {
     setActionError('');
+    setResolveError('');
     setUpdatingStatus(true);
     try {
       const updated = await ticketApi.updateStatus(id, {
@@ -118,13 +121,19 @@ export default function TicketDetailPage() {
       setResolveOpen(false);
       setResolutionNotes('');
     } catch (err) {
-      setActionError(extractErrorMessage(err, 'Failed to update ticket status'));
+      const message = extractErrorMessage(err, 'Failed to update ticket status');
+      if (targetStatus === 'RESOLVED' && resolveOpen) {
+        setResolveError(message);
+      } else {
+        setActionError(message);
+      }
     } finally {
       setUpdatingStatus(false);
     }
   };
 
   const openEditDialog = () => {
+    setEditError('');
     setEditForm({
       title: ticket.title,
       description: ticket.description,
@@ -136,14 +145,14 @@ export default function TicketDetailPage() {
 
   const handleEditSubmit = async (event) => {
     event.preventDefault();
-    setActionError('');
+    setEditError('');
     setSavingEdit(true);
     try {
       const updated = await ticketApi.update(id, editForm);
       setTicket(updated);
       setEditOpen(false);
     } catch (err) {
-      setActionError(extractErrorMessage(err, 'Failed to update ticket'));
+      setEditError(extractErrorMessage(err, 'Failed to update ticket'));
     } finally {
       setSavingEdit(false);
     }
@@ -415,6 +424,12 @@ export default function TicketDetailPage() {
                       onChange={(e) => setSelectedAssignee(e.target.value)}
                       fullWidth
                     >
+                      {ticket.assignedTo &&
+                        !agents.some((agent) => String(agent.id) === String(ticket.assignedTo.id)) && (
+                          <MenuItem value={String(ticket.assignedTo.id)}>
+                            {ticket.assignedTo.fullName} ({ticket.assignedTo.email})
+                          </MenuItem>
+                        )}
                       {agents.map((agent) => (
                         <MenuItem key={agent.id} value={String(agent.id)}>
                           {agent.fullName} ({agent.email})
@@ -449,6 +464,7 @@ export default function TicketDetailPage() {
                         disabled={updatingStatus}
                         onClick={() => {
                           if (targetStatus === 'RESOLVED') {
+                            setResolveError('');
                             setResolveOpen(true);
                           } else {
                             handleStatusTransition(targetStatus);
@@ -467,10 +483,11 @@ export default function TicketDetailPage() {
         </Grid2>
       </Grid2>
 
-      <Dialog open={editOpen} onClose={() => setEditOpen(false)} fullWidth maxWidth="sm">
+      <Dialog open={editOpen} onClose={() => !savingEdit && setEditOpen(false)} fullWidth maxWidth="sm">
         <Box component="form" onSubmit={handleEditSubmit}>
           <DialogTitle>Edit Ticket</DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+            {editError && <Alert severity="error">{editError}</Alert>}
             <TextField
               label="Title"
               value={editForm.title}
@@ -528,9 +545,10 @@ export default function TicketDetailPage() {
         </Box>
       </Dialog>
 
-      <Dialog open={resolveOpen} onClose={() => setResolveOpen(false)} fullWidth maxWidth="sm">
+      <Dialog open={resolveOpen} onClose={() => !updatingStatus && setResolveOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>Resolve Ticket</DialogTitle>
-        <DialogContent>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+          {resolveError && <Alert severity="error">{resolveError}</Alert>}
           <TextField
             label="Resolution Notes (Optional)"
             value={resolutionNotes}
@@ -538,7 +556,6 @@ export default function TicketDetailPage() {
             multiline
             rows={4}
             fullWidth
-            sx={{ mt: 1 }}
             inputProps={{ maxLength: 2000 }}
           />
         </DialogContent>

@@ -52,7 +52,7 @@ export default function CreateTicketDialog({ open, onClose, onCreated }) {
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
       <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle>Create Support Ticket</DialogTitle>
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
           {error && <Alert severity="error">{error}</Alert>}
 
           <TextField

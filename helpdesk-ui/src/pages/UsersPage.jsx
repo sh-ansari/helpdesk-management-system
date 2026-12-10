@@ -61,10 +61,12 @@ export default function UsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState(INITIAL_CREATE);
   const [savingCreate, setSavingCreate] = useState(false);
+  const [createError, setCreateError] = useState('');
 
   const [editingUser, setEditingUser] = useState(null);
   const [editForm, setEditForm] = useState({ fullName: '', role: 'EMPLOYEE', department: '' });
   const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -98,7 +100,7 @@ export default function UsersPage() {
 
   const handleCreateUser = async (event) => {
     event.preventDefault();
-    setActionError('');
+    setCreateError('');
     setSavingCreate(true);
     try {
       await userApi.create(createForm);
@@ -106,13 +108,14 @@ export default function UsersPage() {
       setCreateForm(INITIAL_CREATE);
       loadUsers();
     } catch (err) {
-      setActionError(extractErrorMessage(err, 'Failed to create user'));
+      setCreateError(extractErrorMessage(err, 'Failed to create user'));
     } finally {
       setSavingCreate(false);
     }
   };
 
   const openEditDialog = (targetUser) => {
+    setEditError('');
     setEditingUser(targetUser);
     setEditForm({
       fullName: targetUser.fullName,
@@ -123,14 +126,14 @@ export default function UsersPage() {
 
   const handleUpdateUser = async (event) => {
     event.preventDefault();
-    setActionError('');
+    setEditError('');
     setSavingEdit(true);
     try {
       await userApi.update(editingUser.id, editForm);
       setEditingUser(null);
       loadUsers();
     } catch (err) {
-      setActionError(extractErrorMessage(err, 'Failed to update user'));
+      setEditError(extractErrorMessage(err, 'Failed to update user'));
     } finally {
       setSavingEdit(false);
     }
@@ -155,7 +158,14 @@ export default function UsersPage() {
             Manage employee, support agent, and admin accounts
           </Typography>
         </Box>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateOpen(true)}>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => {
+            setCreateError('');
+            setCreateOpen(true);
+          }}
+        >
           Add User
         </Button>
       </Box>
@@ -293,10 +303,11 @@ export default function UsersPage() {
         )}
       </Card>
 
-      <Dialog open={createOpen} onClose={() => setCreateOpen(false)} fullWidth maxWidth="sm">
+      <Dialog open={createOpen} onClose={() => !savingCreate && setCreateOpen(false)} fullWidth maxWidth="sm">
         <Box component="form" onSubmit={handleCreateUser}>
           <DialogTitle>Add New User</DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+            {createError && <Alert severity="error">{createError}</Alert>}
             <TextField
               label="Full Name"
               value={createForm.fullName}
@@ -352,10 +363,11 @@ export default function UsersPage() {
         </Box>
       </Dialog>
 
-      <Dialog open={Boolean(editingUser)} onClose={() => setEditingUser(null)} fullWidth maxWidth="sm">
+      <Dialog open={Boolean(editingUser)} onClose={() => !savingEdit && setEditingUser(null)} fullWidth maxWidth="sm">
         <Box component="form" onSubmit={handleUpdateUser}>
           <DialogTitle>Edit User ({editingUser?.email})</DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+            {editError && <Alert severity="error">{editError}</Alert>}
             <TextField
               label="Full Name"
               value={editForm.fullName}
