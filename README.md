@@ -6,6 +6,8 @@ A full-stack Helpdesk Management System built with **Java 21**, **Spring Boot 4*
 
 ## Architecture & Modules
 
+> 📖 **Detailed Guide**: Read the [Step-by-Step Architecture & Code Walkthrough](docs/ARCHITECTURE_WALKTHROUGH.md) (includes the visual request, authentication & authorization flow diagram and interview summary).
+
 The repository contains two applications:
 
 ```text
